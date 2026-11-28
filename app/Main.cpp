@@ -29,12 +29,19 @@ struct LoggingGuard {
 
 int main() {
     LoggingGuard loggingGuard;
-    constexpr std::array<float, 18> vertices{
+    constexpr std::array<float, 18> triangleVertices{
         -0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f,  // bottom left
         0.5f,  -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,  // bottom right
         0.0f,  0.5f,  0.0f, 0.0f, 0.0f, 1.0f   // top
     };
+    constexpr std::array<float, 24> squareVertices{
+        -0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f,  // bottom left
+        0.5f,  -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,  // bottom right
+        0.5f,  0.5f,  0.0f, 0.0f, 0.0f, 1.0f,  // top right
+        -0.5f, 0.5f,  0.0f, 0.0f, 0.0f, 1.0f   // top left
+    };
     constexpr std::array<std::uint32_t, 3> indices{0, 1, 2};
+    constexpr std::array<std::uint32_t, 6> squareIndices{0, 1, 3, 1, 2, 3};
     constexpr std::array<VertexAttribute, 2> layout{VertexAttribute{0, 3, 0},
                                                     VertexAttribute{1, 3, 3 * sizeof(float)}};
 
@@ -68,7 +75,8 @@ int main() {
         return EXIT_FAILURE;
     }
 
-    const Mesh triangle{vertices, indices, layout, 6 * sizeof(float)};
+    const Mesh triangle{triangleVertices, indices, layout, 6 * sizeof(float)};
+    const Mesh square{squareVertices, squareIndices, layout, 6 * sizeof(float)};
 
     while (window->isOpen()) {
         window->processInput();
@@ -77,7 +85,8 @@ int main() {
         glClear(GL_COLOR_BUFFER_BIT);
 
         shader->use();
-        triangle.draw();
+        // triangle.draw();
+        square.draw();
 
         window->swapAndPoll();
     }
