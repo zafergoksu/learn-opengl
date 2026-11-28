@@ -19,6 +19,7 @@ target_compile_options(project_warnings INTERFACE
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glad CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
+find_package(stb CONFIG REQUIRED)
 
 add_subdirectory(src)
 add_subdirectory(app)

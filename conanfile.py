@@ -19,6 +19,7 @@ class LearnOpenglConan(ConanFile):
         self.requires("glfw/3.4")
         self.requires("glad/0.1.36")
         self.requires("spdlog/1.17.0")
+        self.requires("stb/cci.20261021")
 
     def layout(self):
         cmake_layout(self)

@@ -18,8 +18,18 @@ public:
 
     void use() const;
 
+    [[nodiscard]] unsigned int getId() const;
+
+    void setUniform(const std::string& name, bool value) const;
+    void setUniform(const std::string& name, int value) const;
+    void setUniform(const std::string& name, float value) const;
+    void setUniform(const std::string& name, float x, float y, float z) const;
+    void setUniform(const std::string& name, float x, float y, float z, float w) const;
+
 private:
     explicit ShaderProgram(unsigned int id);
+
+    [[nodiscard]] int getUniformLocation(const std::string& name) const;
 
     unsigned int id_;
 };

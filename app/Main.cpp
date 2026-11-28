@@ -1,20 +1,25 @@
 #include <glad/glad.h>
 
+#include <GLFW/glfw3.h>
+
 #include <spdlog/async.h>
 #include <spdlog/cfg/env.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/spdlog.h>
 
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 
 #include "Mesh.hpp"
 #include "Shader.hpp"
+#include "Texture.hpp"
 #include "Window.hpp"
 
 using learn_opengl::Mesh;
 using learn_opengl::ShaderProgram;
+using learn_opengl::Texture;
 using learn_opengl::VertexAttribute;
 using learn_opengl::Window;
 
@@ -29,21 +34,17 @@ struct LoggingGuard {
 
 int main() {
     LoggingGuard loggingGuard;
-    constexpr std::array<float, 18> triangleVertices{
-        -0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f,  // bottom left
-        0.5f,  -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,  // bottom right
-        0.0f,  0.5f,  0.0f, 0.0f, 0.0f, 1.0f   // top
+    constexpr std::array<float, 32> vertices{
+        // positions          // colors           // texture coords
+        0.5f,  0.5f,  0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,  // top right
+        0.5f,  -0.5f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f,  // bottom right
+        -0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,  // bottom left
+        -0.5f, 0.5f,  0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f   // top left
     };
-    constexpr std::array<float, 24> squareVertices{
-        -0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f,  // bottom left
-        0.5f,  -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,  // bottom right
-        0.5f,  0.5f,  0.0f, 0.0f, 0.0f, 1.0f,  // top right
-        -0.5f, 0.5f,  0.0f, 0.0f, 0.0f, 1.0f   // top left
-    };
-    constexpr std::array<std::uint32_t, 3> indices{0, 1, 2};
-    constexpr std::array<std::uint32_t, 6> squareIndices{0, 1, 3, 1, 2, 3};
-    constexpr std::array<VertexAttribute, 2> layout{VertexAttribute{0, 3, 0},
-                                                    VertexAttribute{1, 3, 3 * sizeof(float)}};
+    constexpr std::array<std::uint32_t, 6> indices{0, 1, 3, 1, 2, 3};
+    constexpr std::array<VertexAttribute, 3> layout{VertexAttribute{0, 3, 0},
+                                                    VertexAttribute{1, 3, 3 * sizeof(float)},
+                                                    VertexAttribute{2, 2, 6 * sizeof(float)}};
 
 #ifdef NDEBUG
     spdlog::init_thread_pool(asyncLoggerMessageQueueSize, asyncLoggerThreadPoolSize);
@@ -69,24 +70,40 @@ int main() {
         return EXIT_FAILURE;
     }
 
-    auto shader = ShaderProgram::fromFiles("shaders/triangle.vert", "shaders/triangle.frag");
+    auto shader = ShaderProgram::fromFiles("shaders/texture.vert", "shaders/texture.frag");
     if (!shader) {
         SPDLOG_CRITICAL("{}", shader.error());
         return EXIT_FAILURE;
     }
+    const ShaderProgram& program = *shader;
 
-    const Mesh triangle{triangleVertices, indices, layout, 6 * sizeof(float)};
-    const Mesh square{squareVertices, squareIndices, layout, 6 * sizeof(float)};
+    auto containerTexture = Texture::fromFile("resources/container.jpg");
+    auto awesomefaceTexture = Texture::fromFile("resources/awesomeface.png");
+    if (!containerTexture) {
+        SPDLOG_CRITICAL("{}", containerTexture.error());
+        return EXIT_FAILURE;
+    }
+    if (!awesomefaceTexture) {
+        SPDLOG_CRITICAL("{}", awesomefaceTexture.error());
+        return EXIT_FAILURE;
+    }
+    const Texture& loadedContainerTexture = *containerTexture;
+    const Texture& loadedAwesomefaceTexture = *awesomefaceTexture;
 
+    const Mesh texturedSquare{vertices, indices, layout, 8 * sizeof(float)};
+
+    loadedContainerTexture.bind(0);
+    loadedAwesomefaceTexture.bind(1);
     while (window->isOpen()) {
         window->processInput();
 
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        shader->use();
-        // triangle.draw();
-        square.draw();
+        program.use();
+        program.setUniform("texture1", 0);
+        program.setUniform("texture2", 1);
+        texturedSquare.draw();
 
         window->swapAndPoll();
     }

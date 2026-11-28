@@ -142,4 +142,36 @@ void ShaderProgram::use() const {
     glUseProgram(id_);
 }
 
+unsigned int ShaderProgram::getId() const {
+    return id_;
+}
+
+int ShaderProgram::getUniformLocation(const std::string& name) const {
+    const GLint uniformLocation = glGetUniformLocation(id_, name.c_str());
+    if (uniformLocation == -1) {
+        SPDLOG_WARN("Uniform '{}' not found (possibly missing)", name);
+    }
+    return uniformLocation;
+}
+
+void ShaderProgram::setUniform(const std::string& name, bool value) const {
+    glUniform1i(getUniformLocation(name), static_cast<int>(value));
+}
+
+void ShaderProgram::setUniform(const std::string& name, int value) const {
+    glUniform1i(getUniformLocation(name), value);
+}
+
+void ShaderProgram::setUniform(const std::string& name, float value) const {
+    glUniform1f(getUniformLocation(name), value);
+}
+
+void ShaderProgram::setUniform(const std::string& name, float x, float y, float z) const {
+    glUniform3f(getUniformLocation(name), x, y, z);
+}
+
+void ShaderProgram::setUniform(const std::string& name, float x, float y, float z, float w) const {
+    glUniform4f(getUniformLocation(name), x, y, z, w);
+}
+
 }  // namespace learn_opengl
