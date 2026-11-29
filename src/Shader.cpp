@@ -10,6 +10,8 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <glm/ext/matrix_float4x4.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -172,6 +174,10 @@ void ShaderProgram::setUniform(const std::string& name, float x, float y, float 
 
 void ShaderProgram::setUniform(const std::string& name, float x, float y, float z, float w) const {
     glUniform4f(getUniformLocation(name), x, y, z, w);
+}
+
+void ShaderProgram::setUniform(const std::string& name, const glm::mat4& matrix) const {
+    glUniformMatrix4fv(getUniformLocation(name), 1, GL_FALSE, glm::value_ptr(matrix));
 }
 
 }  // namespace learn_opengl

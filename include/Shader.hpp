@@ -2,6 +2,7 @@
 
 #include <expected>
 #include <filesystem>
+#include <glm/ext/matrix_float4x4.hpp>
 
 namespace learn_opengl {
 
@@ -25,6 +26,7 @@ public:
     void setUniform(const std::string& name, float value) const;
     void setUniform(const std::string& name, float x, float y, float z) const;
     void setUniform(const std::string& name, float x, float y, float z, float w) const;
+    void setUniform(const std::string& name, const glm::mat4& matrix) const;
 
 private:
     explicit ShaderProgram(unsigned int id);
